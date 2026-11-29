@@ -64,12 +64,7 @@ def process_image(image, operation, parameters=None):
         new_height = max(1, round(height * percent / 100))
         result = cv2.resize(image, (new_width, new_height))
         label = "Đổi kích thước"
-        code = (
-            "height, width = image.shape[:2]\n"
-            f"new_width = max(1, round(width * {percent} / 100))\n"
-            f"new_height = max(1, round(height * {percent} / 100))\n"
-            "result = cv2.resize(image, (new_width, new_height))"
-        )
+        code = f"result = cv2.resize(image, ({new_width}, {new_height}))"
 
     elif operation == "flip":
         direction = parameters.get("flip_direction", "horizontal")
@@ -100,10 +95,7 @@ def process_image(image, operation, parameters=None):
     # Đoạn code hiển thị tập trung vào xử lý ảnh, có thể chạy độc lập.
     snippet = (
         'import cv2\n\n'
-        '# Đặt ảnh của bạn cùng thư mục với file Python.\n'
         'image = cv2.imread("image.jpg")\n'
-        'if image is None:\n'
-        '    raise ValueError("Khong doc duoc anh")\n\n'
         f'{code}\n\n'
         'cv2.imwrite("result.png", result)'
     )
