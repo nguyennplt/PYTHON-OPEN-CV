@@ -1,19 +1,11 @@
-// Giao diện chỉ gửi ảnh và tham số; OpenCV xử lý ảnh trong app.py.
+// Giao diện gửi ảnh và tham số; algorithms.py thực hiện các phép OpenCV.
+import { showSyntaxHelp } from "./syntax-help.js";
+
 const operationButtons = document.querySelectorAll("[data-operation]");
 const sampleSelect = document.getElementById("sample-select");
 const imageInput = document.getElementById("image-input");
-const statusMessage = document.getElementById("status-message");
+const errorMessage = document.getElementById("error-message");
 const downloadButton = document.getElementById("download-button");
-const processingLabel = document.getElementById("processing-label");
-const descriptions = {
-  grayscale: "Giữ lại độ sáng của ảnh, chuyển từ ảnh màu sang ảnh xám.",
-  blur: "Làm mờ ảnh. Tăng mức làm mờ để thấy chi tiết thay đổi.",
-  threshold: "Chuyển ảnh thành các vùng đen và trắng theo ngưỡng sáng đã chọn.",
-  canny: "Làm nổi bật các đường biên trong ảnh. Thử thay đổi hai ngưỡng để so sánh.",
-  resize: "Thu nhỏ hoặc phóng to ảnh theo tỉ lệ đã chọn. Xem kích thước mới ở dưới kết quả.",
-  flip: "Lật ảnh theo chiều ngang, chiều dọc hoặc cả hai chiều.",
-  rotate: "Xoay ảnh theo góc đã chọn và quan sát hướng của ảnh."
-};
 let selectedOperation = "grayscale";
 let uploadedImage = null;
 let latestRequest = 0;
@@ -28,13 +20,13 @@ function updateControls() {
   for (const operation of ["blur", "threshold", "canny", "resize", "flip", "rotate"]) {
     document.getElementById(`${operation}-controls`).hidden = selectedOperation !== operation;
   }
-  document.getElementById("apply-button").hidden = selectedOperation === "grayscale";
-  document.getElementById("operation-description").textContent = descriptions[selectedOperation];
+  document.getElementById("parameter-form").hidden = selectedOperation === "grayscale";
+  showSyntaxHelp(selectedOperation);
 }
 
-function showMessage(message, isError = false) {
-  statusMessage.textContent = message;
-  statusMessage.classList.toggle("error", isError);
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.hidden = !message;
 }
 
 async function processImage() {
@@ -51,9 +43,8 @@ async function processImage() {
   formData.append("rotate_angle", document.getElementById("rotate-angle").value);
   if (uploadedImage) formData.append("image", uploadedImage);
 
-  processingLabel.hidden = false;
   downloadButton.hidden = true;
-  showMessage("Đang xử lý ảnh bằng OpenCV…");
+  showError("");
   document.getElementById("demo-panel").setAttribute("aria-busy", "true");
 
   try {
@@ -76,17 +67,15 @@ async function processImage() {
     document.getElementById("result-info").textContent = `${data.result_width} × ${data.result_height} px · ${data.result_channels} kênh · ${data.elapsed_ms} ms`;
     document.getElementById("python-code").textContent = data.code;
     downloadButton.href = data.result;
-    downloadButton.download = `opencv-${selectedOperation}.png`;
+    downloadButton.download = data.filename;
     downloadButton.hidden = false;
-    document.getElementById("filename").textContent = uploadedImage ? uploadedImage.name : `Ảnh mẫu · ${sampleSelect.selectedOptions[0].textContent}`;
-    showMessage(data.notice || "Đã xử lý xong. Có thể chọn thao tác khác hoặc tải kết quả về máy.");
+    document.getElementById("filename").textContent = uploadedImage ? uploadedImage.name : "";
   } catch (error) {
     if (requestNumber !== latestRequest) return;
     const message = error instanceof TypeError ? "Không kết nối được với Python. Hãy kiểm tra cửa sổ đang chạy app.py rồi thử lại." : error.message;
-    showMessage(message, true);
+    showError(message);
   } finally {
     if (requestNumber === latestRequest) {
-      processingLabel.hidden = true;
       document.getElementById("demo-panel").setAttribute("aria-busy", "false");
     }
   }
@@ -110,7 +99,7 @@ imageInput.addEventListener("change", () => {
   const file = imageInput.files[0];
   if (!file) return;
   if (file.size > 10 * 1024 * 1024) {
-    showMessage("Ảnh quá lớn. Hãy chọn ảnh không quá 10 MB.", true);
+    showError("Ảnh quá lớn. Hãy chọn ảnh không quá 10 MB.");
     imageInput.value = "";
     return;
   }
@@ -135,38 +124,21 @@ document.getElementById("reset-button").addEventListener("click", () => {
   uploadedImage = null;
   sampleSelect.value = "scene";
   imageInput.value = "";
-  for (const [name, value] of [["blur-size", 9], ["threshold", 127], ["canny-low", 80], ["canny-high", 160], ["resize-percent", 50]]) {
-    const slider = document.getElementById(name);
-    slider.value = value;
+  // Lấy giá trị mặc định từ HTML, không khai báo lại trong JavaScript.
+  document.getElementById("parameter-form").reset();
+  for (const slider of document.querySelectorAll('#parameter-form input[type="range"]')) {
     slider.dispatchEvent(new Event("input"));
   }
-  document.getElementById("flip-direction").value = "horizontal";
-  document.getElementById("rotate-angle").value = "90";
   updateControls();
   processImage();
 });
 
-document.getElementById("copy-code-button").addEventListener("click", async (event) => {
+document.getElementById("copy-code-button").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(document.getElementById("python-code").textContent);
-    event.target.textContent = "Đã sao chép";
-    setTimeout(() => { event.target.textContent = "Sao chép code"; }, 1800);
   } catch {
-    showMessage("Chưa sao chép tự động được. Có thể chọn đoạn code để sao chép thủ công.", true);
+    showError("Không sao chép được code.");
   }
-});
-
-const fullscreenButton = document.getElementById("fullscreen-button");
-fullscreenButton.addEventListener("click", async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch {
-    showMessage("Trình duyệt chưa hỗ trợ nút này. Có thể nhấn F11 để trình chiếu toàn màn hình.");
-  }
-});
-document.addEventListener("fullscreenchange", () => {
-  fullscreenButton.textContent = document.fullscreenElement ? "Thoát toàn màn hình" : "Toàn màn hình";
 });
 
 updateControls();

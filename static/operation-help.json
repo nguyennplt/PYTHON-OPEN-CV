@@ -1,0 +1,104 @@
+{
+  "grayscale": {
+    "title": "Ảnh xám",
+    "function": "cv2.cvtColor",
+    "syntax": "result = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)",
+    "parameters": [
+      ["cv2.cvtColor", "Hàm chuyển ảnh từ không gian màu này sang không gian màu khác."],
+      ["image", "Ảnh màu đầu vào. Ảnh được OpenCV đọc theo thứ tự kênh BGR: xanh dương, xanh lá, đỏ."],
+      ["cv2.COLOR_BGR2GRAY", "Mã chuyển đổi từ ảnh màu BGR sang ảnh mức xám."],
+      ["result", "Biến nhận ảnh sau chuyển đổi, có một kênh mức xám và giữ nguyên chiều rộng, chiều cao."]
+    ],
+    "note": "Ví dụ này chỉ cần hai tham số đầu vào. Kết quả được lưu vào biến result qua dấu =.",
+    "source": "https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html"
+  },
+  "blur": {
+    "title": "Làm mờ Gaussian",
+    "function": "cv2.GaussianBlur",
+    "syntax": "result = cv2.GaussianBlur(image, (k, k), sigmaX)",
+    "parameters": [
+      ["cv2.GaussianBlur", "Hàm làm mờ ảnh bằng bộ lọc Gaussian."],
+      ["image", "Ảnh đầu vào cần làm mờ."],
+      ["(k, k)", "Kích thước bộ lọc theo chiều rộng và chiều cao, ví dụ (9, 9). Trong demo, k là số lẻ từ 1 đến 31."],
+      ["sigmaX", "Độ lệch chuẩn Gaussian theo chiều ngang. Demo truyền 0 để OpenCV tự tính dựa trên kích thước bộ lọc."],
+      ["result", "Ảnh đã làm mờ, giữ nguyên kích thước và số kênh của ảnh đầu vào."]
+    ],
+    "note": "Ví dụ mặc định: cv2.GaussianBlur(image, (9, 9), 0). Giá trị k = 1 gần như không làm thay đổi ảnh.",
+    "source": "https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html"
+  },
+  "threshold": {
+    "title": "Phân ngưỡng",
+    "function": "cv2.threshold",
+    "syntax": "gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\nused_threshold, result = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY)",
+    "parameters": [
+      ["gray", "Ảnh xám đầu vào. Dòng đầu chuyển ảnh màu thành ảnh xám trước khi phân ngưỡng."],
+      ["cv2.threshold", "Hàm phân ngưỡng ảnh, trả về hai giá trị: ngưỡng đã dùng và ảnh kết quả."],
+      ["threshold", "Mức ngưỡng do người dùng chọn. Trong demo ảnh 8 bit, thanh trượt có giá trị từ 0 đến 255."],
+      ["255", "Giá trị gán cho pixel có độ sáng lớn hơn ngưỡng. Với ảnh 8 bit, 255 là màu trắng."],
+      ["cv2.THRESH_BINARY", "Kiểu phân ngưỡng nhị phân: pixel lớn hơn ngưỡng thành 255, pixel nhỏ hơn hoặc bằng ngưỡng thành 0."],
+      ["used_threshold, result", "Hai biến nhận hai giá trị trả về. used_threshold là ngưỡng đã dùng; result là ảnh đen trắng."]
+    ],
+    "note": "Trong code demo, dấu _ thay cho used_threshold vì chương trình chỉ cần ảnh result. Dấu _ là tên biến theo quy ước, không phải tham số của OpenCV.",
+    "source": "https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html"
+  },
+  "canny": {
+    "title": "Tìm biên Canny",
+    "function": "cv2.Canny",
+    "syntax": "gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\nblurred = cv2.GaussianBlur(gray, (5, 5), 0)\nresult = cv2.Canny(blurred, low, high)",
+    "parameters": [
+      ["gray", "Ảnh mức xám tạo từ ảnh màu ở dòng đầu."],
+      ["blurred", "Ảnh xám đã làm mờ bằng bộ lọc (5, 5), sigmaX = 0, để giảm nhiễu trước khi tìm biên."],
+      ["cv2.Canny", "Hàm phát hiện đường biên trong ảnh."],
+      ["low", "Ngưỡng thấp dùng khi xét các cạnh có thể nối với cạnh mạnh."],
+      ["high", "Ngưỡng cao dùng để xác định cạnh mạnh. Demo yêu cầu low nhỏ hơn high."],
+      ["result", "Ảnh biên một kênh: đường biên màu trắng trên nền đen."]
+    ],
+    "note": "Demo mặc định low = 80 và high = 160. Đây là ngưỡng xét độ biến thiên độ sáng, không phải ngưỡng độ sáng pixel như chức năng Phân ngưỡng.",
+    "source": "https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html"
+  },
+  "resize": {
+    "title": "Đổi kích thước",
+    "function": "cv2.resize",
+    "syntax": "result = cv2.resize(image, (new_width, new_height))",
+    "parameters": [
+      ["cv2.resize", "Hàm thay đổi kích thước ảnh."],
+      ["image", "Ảnh đầu vào cần thu nhỏ hoặc phóng to."],
+      ["(new_width, new_height)", "Kích thước đầu ra tính bằng pixel, theo thứ tự chiều rộng trước, chiều cao sau. Ví dụ (327, 234)."],
+      ["new_width, new_height", "Trong demo, hai giá trị được tính từ kích thước gốc nhân tỉ lệ đã chọn, làm tròn về số nguyên và tối thiểu 1 pixel."],
+      ["result", "Ảnh có kích thước mới. Số kênh màu vẫn giữ nguyên."]
+    ],
+    "note": "image.shape[:2] trả về (height, width), còn cv2.resize nhận (width, height). Demo không chỉ định interpolation nên dùng mặc định cv2.INTER_LINEAR.",
+    "source": "https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html"
+  },
+  "flip": {
+    "title": "Lật ảnh",
+    "function": "cv2.flip",
+    "syntax": "result = cv2.flip(image, flipCode)",
+    "parameters": [
+      ["cv2.flip", "Hàm lật ảnh theo chiều đã chọn."],
+      ["image", "Ảnh đầu vào cần lật."],
+      ["flipCode = 1", "Lật ngang: phần bên trái và bên phải đổi chỗ."],
+      ["flipCode = 0", "Lật dọc: phần phía trên và phía dưới đổi chỗ."],
+      ["flipCode = -1", "Lật đồng thời theo cả hai chiều."],
+      ["result", "Ảnh sau khi lật, giữ nguyên kích thước và số kênh màu."]
+    ],
+    "note": "Ví dụ: cv2.flip(image, 1) lật ngang. Đây là phép lật, không thay đổi số lượng pixel của ảnh.",
+    "source": "https://docs.opencv.org/4.x/d2/de8/group__core__array.html"
+  },
+  "rotate": {
+    "title": "Xoay ảnh",
+    "function": "cv2.rotate",
+    "syntax": "result = cv2.rotate(image, rotateCode)",
+    "parameters": [
+      ["cv2.rotate", "Hàm xoay ảnh theo các góc vuông được OpenCV định nghĩa sẵn."],
+      ["image", "Ảnh đầu vào cần xoay."],
+      ["rotateCode", "Mã chọn góc và chiều xoay. Hàm nhận một hằng số OpenCV, không nhận trực tiếp số 90, 180 hoặc 270."],
+      ["cv2.ROTATE_90_CLOCKWISE", "Xoay 90° theo chiều kim đồng hồ."],
+      ["cv2.ROTATE_180", "Xoay 180°."],
+      ["cv2.ROTATE_90_COUNTERCLOCKWISE", "Xoay 90° ngược chiều kim đồng hồ, tương đương 270° theo chiều kim đồng hồ."],
+      ["result", "Ảnh đã xoay. Khi xoay 90° hoặc 270°, chiều rộng và chiều cao đổi chỗ."]
+    ],
+    "note": "Ví dụ: cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE). Mục chọn 270° trên web dùng hằng số ROTATE_90_COUNTERCLOCKWISE.",
+    "source": "https://docs.opencv.org/4.x/d2/de8/group__core__array.html"
+  }
+}
