@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Demo OpenCV với Python: chọn ảnh và quan sát kết quả xử lý ảnh trực tiếp.">
+  <title>OpenCV · Xử lý ảnh số bằng Python</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#gioi-thieu" aria-label="OpenCV, về phần giới thiệu">
+      <span class="brand-mark" aria-hidden="true">cv</span>
+      <span>OpenCV <small>PYTHON DEMO</small></span>
+    </a>
+    <nav aria-label="Điều hướng chính">
+      <a href="#gioi-thieu">Giới thiệu</a>
+      <a href="#thu-xu-ly">Thử xử lý</a>
+      <a href="#ung-dung">Ứng dụng</a>
+    </nav>
+    <button class="button button-outline fullscreen-button" id="fullscreen-button" type="button">Toàn màn hình</button>
+  </header>
+
+  <main>
+    <section class="hero page-width" id="gioi-thieu" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">LẬP TRÌNH PYTHON · XỬ LÝ ẢNH</p>
+        <h1 id="page-title">Xử lý ảnh số<br>bằng <span>Python.</span></h1>
+        <p class="hero-description">Thử OpenCV qua những thao tác quen thuộc: đổi kích thước, lật, xoay ảnh và quan sát ảnh sau khi xử lý.</p>
+        <a class="button button-primary" href="#thu-xu-ly">Bắt đầu demo</a>
+      </div>
+      <div class="intro-note">
+        <span class="intro-symbol" aria-hidden="true">&lt; / &gt;</span>
+        <h2>OpenCV là gì?</h2>
+        <p><strong>Open Source Computer Vision Library</strong> là thư viện mã nguồn mở hỗ trợ xử lý ảnh và thị giác máy tính.</p>
+        <p>Trong Python, OpenCV làm việc với ảnh dưới dạng mảng NumPy, giúp đọc, biến đổi và lưu ảnh bằng những đoạn code ngắn.</p>
+        <div class="topic-tags"><span>Ảnh số</span><span>Video</span><span>Python + NumPy</span></div>
+      </div>
+    </section>
+
+    <section class="demo-section page-width" id="thu-xu-ly" aria-labelledby="demo-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">THỬ TRỰC TIẾP</p><h2 id="demo-title">Chọn ảnh, xem kết quả</h2></div>
+        <p>Chọn thao tác để so sánh ngay với ảnh gốc.</p>
+      </div>
+
+      <div class="demo-panel" id="demo-panel">
+        <div class="source-bar">
+          <div class="sample-control">
+            <label for="sample-select">Ảnh mẫu</label>
+            <select id="sample-select">
+              <option value="scene">Ảnh mèo</option>
+              <option value="shapes">Hình khối</option>
+            </select>
+          </div>
+          <span class="source-divider" aria-hidden="true"></span>
+          <button class="button button-outline" id="upload-button" type="button">Tải ảnh lên</button>
+          <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+          <span class="filename" id="filename">Ảnh mẫu · Ảnh mèo</span>
+          <button class="text-button" id="reset-button" type="button">Đặt lại</button>
+        </div>
+
+        <div class="operation-bar" role="group" aria-label="Chọn phép xử lý">
+          <button class="operation-button active" type="button" data-operation="grayscale" aria-pressed="true"><span class="operation-icon grayscale-icon" aria-hidden="true"></span>Ảnh xám</button>
+          <button class="operation-button" type="button" data-operation="blur" aria-pressed="false"><span class="operation-icon blur-icon" aria-hidden="true"></span>Làm mờ Gaussian</button>
+          <button class="operation-button" type="button" data-operation="threshold" aria-pressed="false"><span class="operation-icon threshold-icon" aria-hidden="true"></span>Phân ngưỡng</button>
+          <button class="operation-button" type="button" data-operation="canny" aria-pressed="false"><span class="operation-icon canny-icon" aria-hidden="true"></span>Tìm biên Canny</button>
+          <button class="operation-button" type="button" data-operation="resize" aria-pressed="false"><span class="operation-icon resize-icon" aria-hidden="true"></span>Đổi kích thước</button>
+          <button class="operation-button" type="button" data-operation="flip" aria-pressed="false"><span class="operation-icon flip-icon" aria-hidden="true"></span>Lật ảnh</button>
+          <button class="operation-button" type="button" data-operation="rotate" aria-pressed="false"><span class="operation-icon rotate-icon" aria-hidden="true"></span>Xoay ảnh</button>
+        </div>
+
+        <form id="parameter-form" class="parameter-bar">
+          <p id="operation-description">Giữ lại độ sáng của ảnh, chuyển từ ảnh màu sang ảnh xám.</p>
+          <div class="parameter-controls" id="blur-controls" hidden>
+            <label for="blur-size">Mức làm mờ <output for="blur-size" id="blur-value">9</output></label>
+            <input type="range" id="blur-size" min="1" max="31" step="2" value="9">
+          </div>
+          <div class="parameter-controls" id="threshold-controls" hidden>
+            <label for="threshold">Ngưỡng sáng <output for="threshold" id="threshold-value">127</output></label>
+            <input type="range" id="threshold" min="0" max="255" value="127">
+          </div>
+          <div class="parameter-controls canny-controls" id="canny-controls" hidden>
+            <label for="canny-low">Ngưỡng thấp <output for="canny-low" id="canny-low-value">80</output></label>
+            <input type="range" id="canny-low" min="0" max="255" value="80">
+            <label for="canny-high">Ngưỡng cao <output for="canny-high" id="canny-high-value">160</output></label>
+            <input type="range" id="canny-high" min="0" max="255" value="160">
+          </div>
+          <div class="parameter-controls" id="resize-controls" hidden>
+            <label for="resize-percent">Tỉ lệ <output for="resize-percent" id="resize-percent-value">50</output>%</label>
+            <input type="range" id="resize-percent" min="25" max="150" step="5" value="50">
+          </div>
+          <div class="parameter-controls" id="flip-controls" hidden>
+            <label for="flip-direction">Chiều lật</label>
+            <select id="flip-direction"><option value="horizontal">Theo chiều ngang</option><option value="vertical">Theo chiều dọc</option><option value="both">Cả hai chiều</option></select>
+          </div>
+          <div class="parameter-controls" id="rotate-controls" hidden>
+            <label for="rotate-angle">Góc xoay</label>
+            <select id="rotate-angle"><option value="90">90° theo chiều kim đồng hồ</option><option value="180">180°</option><option value="270">270° theo chiều kim đồng hồ</option></select>
+          </div>
+          <button class="button button-primary button-small" id="apply-button" type="submit" hidden>Áp dụng</button>
+        </form>
+
+        <div class="image-grid">
+          <figure class="image-card">
+            <figcaption><span>Ảnh gốc</span><span class="image-tag">ĐẦU VÀO</span></figcaption>
+            <div class="image-stage"><img id="original-image" src="{{ url_for('static', filename='samples/scene.jpg') }}" alt="Ảnh gốc trước khi xử lý"></div>
+            <div class="image-information" id="original-info">Đang đọc ảnh mẫu…</div>
+          </figure>
+          <figure class="image-card result-card">
+            <figcaption><span id="result-title">Ảnh xám</span><span class="image-tag result-tag">KẾT QUẢ</span></figcaption>
+            <div class="image-stage result-stage"><img id="result-image" alt="Kết quả xử lý ảnh bằng OpenCV"><span id="processing-label" class="processing-label">Đang xử lý…</span></div>
+            <div class="image-information"><span id="result-info">Đang chuẩn bị kết quả…</span><a id="download-button" class="download-link" download="opencv-ket-qua.png" hidden>Tải kết quả</a></div>
+          </figure>
+        </div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite">Đang mở ảnh mẫu…</p>
+
+        <details class="code-details">
+          <summary><span>Code Python tương ứng</span><span class="code-hint">Bấm để xem</span></summary>
+          <div class="code-header"><span>Python · OpenCV</span><button id="copy-code-button" class="text-button" type="button">Sao chép code</button></div>
+          <pre><code id="python-code"># Code sẽ xuất hiện sau khi xử lý ảnh.</code></pre>
+        </details>
+      </div>
+      <p class="demo-tip">Gợi ý trình chiếu: chọn ảnh mẫu, thử các phép xử lý, rồi điều chỉnh tham số và bấm Áp dụng. Ảnh hiển thị vừa khung; kích thước thật ghi dưới mỗi ảnh.</p>
+    </section>
+
+    <section class="applications page-width" id="ung-dung" aria-labelledby="applications-title">
+      <div class="section-heading"><div><p class="eyebrow">TỪ DEMO ĐẾN THỰC TẾ</p><h2 id="applications-title">OpenCV được dùng ở đâu?</h2></div></div>
+      <div class="application-grid">
+        <article><span class="application-symbol" aria-hidden="true">▧</span><h3>Xử lý ảnh tài liệu</h3><p>Chuyển ảnh xám, giảm nhiễu và phân ngưỡng để chuẩn bị ảnh cho công cụ nhận dạng chữ.</p></article>
+        <article><span class="application-symbol" aria-hidden="true">⌗</span><h3>Phân tích hình dạng</h3><p>Tìm biên và đường bao để xác định ranh giới, vị trí hoặc kích thước của vật thể.</p></article>
+        <article><span class="application-symbol" aria-hidden="true">◉</span><h3>Xử lý ảnh từ camera</h3><p>Đọc và xử lý từng khung hình, làm nền tảng cho các ứng dụng quan sát và kiểm tra sản phẩm.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="page-width"><span>OpenCV · Xử lý ảnh số bằng Python</span><span>Demo phục vụ học tập và trình chiếu</span></footer>
+</body>
+</html>
